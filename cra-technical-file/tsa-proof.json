@@ -1,0 +1,11 @@
+{
+  "status": "verified",
+  "tsa_url": "https://freetsa.org/tsr",
+  "tsq_file": "cra-manifest.sha256.tsq",
+  "tsr_file": "cra-manifest.sha256.tsr",
+  "tsr_sha256": "7547e6381709bbb67b2e3affef20c6cbf24df6ec7151730f05887766daef5da7",
+  "timestamp_utc": "Dec 28 04:34:08.806 2026 GMT",
+  "serial_number": "0x0B319A49",
+  "openssl_verified": true,
+  "verify_output": "Verification: OK\n\nUsing configuration from /usr/lib/ssl/openssl.cnf\nWarning: certificate from 'cra-technical-file/freetsa-tsa.crt' with subject '/O=Free TSA/OU=TSA/description=This certificate digitally signs documents and time stamp requests made using the freetsa.org online services/CN=www.freetsa.org/emailAddress=busilezas@mailbox.org/L=Wuerzburg/C=DE/ST=Bayern' is not a CA cert"
+}

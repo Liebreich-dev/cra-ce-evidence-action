@@ -1,0 +1,36 @@
+{
+  "schema_version": "cra-vault-annex-v-draft/1.0",
+  "generated_utc": "2026-12-28T04:34:08Z",
+  "conformity_assessment_procedure": "Module A (Internal Control \u2014 Annex VIII Part I, self-assessment draft for default-category PDE)",
+  "legal_scope_disclaimer": "Technical software output for deterministic SBOM/VEX generation, RFC 3161 timestamping, and EU CRA Annex V/VII pre-structuring. Not legal advice (\u00a7 2 RDG), not a Conformity Assessment / Notified Body, and not affiliated with ENISA. The manufacturer remains solely responsible for legal review, ENISA SRP reporting, and signing the EU Declaration of Conformity.",
+  "manufacturer": {
+    "name": "Liebreich Software (Seyithan Akay)",
+    "manufacturer_signoff_required": true
+  },
+  "product_with_digital_elements": {
+    "name": "cra-ce-evidence-action",
+    "version": "1.0.0",
+    "dependency_count": 0,
+    "source_manifests_hashed": [
+      {
+        "file": "pyproject.toml",
+        "sha256": "dff7515bc2f6d2121ef098b2599ce9bab4e5d97c29d285a05a95164ad1770478"
+      }
+    ]
+  },
+  "annex_vii_technical_file_checklist": {
+    "sbom_cyclonedx_16_present": true,
+    "csaf_20_vex_present": true,
+    "coordinated_vulnerability_disclosure_policy_detected": true,
+    "actively_exploited_kev_findings": 0,
+    "osv_findings_total": 0,
+    "art_14_24h_early_warning_triggered": false,
+    "art_13_10_retention_gap_days": 3562
+  },
+  "evidence_files": [
+    "bom.cdx.json",
+    "csaf-vex.json",
+    "expiry-audit.json",
+    "annex-v-self-assessment.json"
+  ]
+}

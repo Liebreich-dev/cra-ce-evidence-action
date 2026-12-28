@@ -1,0 +1,48 @@
+{
+  "document": {
+    "category": "csaf_vex",
+    "csaf_version": "2.0",
+    "title": "EU CRA VEX Snapshot for cra-ce-evidence-action 1.0.0",
+    "publisher": {
+      "category": "vendor",
+      "name": "Liebreich Software (Seyithan Akay)",
+      "namespace": "https://liebreichsoftware.com/cra-vault/"
+    },
+    "tracking": {
+      "id": "CRA-VEX-20261228T043408Z",
+      "status": "draft",
+      "version": "1",
+      "initial_release_date": "2026-12-28T04:34:08Z",
+      "current_release_date": "2026-12-28T04:34:08Z",
+      "revision_history": [
+        {
+          "number": "1",
+          "date": "2026-12-28T04:34:08Z",
+          "summary": "Automated deterministic CI/CD VEX snapshot"
+        }
+      ],
+      "generator": {
+        "engine": {
+          "name": "cra-ce-evidence-action",
+          "version": "1.0.0"
+        }
+      }
+    },
+    "notes": [
+      {
+        "category": "legal_disclaimer",
+        "title": "Technical Tool Scope",
+        "text": "Technical software output for deterministic SBOM/VEX generation, RFC 3161 timestamping, and EU CRA Annex V/VII pre-structuring. Not legal advice (\u00a7 2 RDG), not a Conformity Assessment / Notified Body, and not affiliated with ENISA. The manufacturer remains solely responsible for legal review, ENISA SRP reporting, and signing the EU Declaration of Conformity."
+      }
+    ]
+  },
+  "product_tree": {
+    "full_product_names": [
+      {
+        "product_id": "PDE-cra-ce-evidence-action-1.0.0",
+        "name": "cra-ce-evidence-action 1.0.0"
+      }
+    ]
+  },
+  "vulnerabilities": []
+}

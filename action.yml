@@ -1,0 +1,139 @@
+name: "CRA Technical File & RFC 3161 Evidence"
+description: "Deterministic CycloneDX 1.6 SBOM, CSAF 2.0 VEX, CISA KEV / OSV.dev Art. 14 check, 90-day expiry audit & RFC 3161 TSA proof."
+author: "Liebreich Software"
+branding:
+  icon: "shield"
+  color: "gray-dark"
+
+inputs:
+  project-dir:
+    description: "Directory to scan for package manifests or existing SBOMs"
+    required: false
+    default: "."
+  output-dir:
+    description: "Directory where technical-file evidence artifacts are written"
+    required: false
+    default: "cra-technical-file"
+  product-name:
+    description: "Product with Digital Elements (PDE) name for Annex V / CycloneDX metadata"
+    required: false
+    default: ""
+  product-version:
+    description: "Release tag or semantic version"
+    required: false
+    default: ""
+  manufacturer-name:
+    description: "Legal manufacturer name for Annex V technical draft"
+    required: false
+    default: ""
+  sbom-input:
+    description: "Optional path to an existing CycloneDX 1.5/1.6 JSON SBOM to ingest instead of manifest discovery"
+    required: false
+    default: ""
+  query-osv:
+    description: "Query official public OSV.dev API for dependency vulnerabilities ('true' or 'false')"
+    required: false
+    default: "true"
+  check-kev:
+    description: "Cross-check matched CVEs against live official CISA KEV catalog ('true' or 'false')"
+    required: false
+    default: "true"
+  rfc3161-tsa-url:
+    description: "RFC 3161 Time-Stamping Authority endpoint (leave empty to skip TSA request)"
+    required: false
+    default: "https://freetsa.org/tsr"
+  github-retention-days:
+    description: "Configured GitHub Actions artifact retention days (GitHub default: 90)"
+    required: false
+    default: "90"
+  fail-on-kev:
+    description: "Fail CI job with non-zero exit code if an actively exploited CISA KEV CVE is matched ('true' or 'false')"
+    required: false
+    default: "false"
+
+outputs:
+  sbom-path:
+    description: "Path to generated CycloneDX 1.6 JSON SBOM"
+    value: ${{ steps.cra.outputs.sbom_path }}
+  vex-path:
+    description: "Path to generated OASIS CSAF 2.0 VEX JSON"
+    value: ${{ steps.cra.outputs.vex_path }}
+  manifest-sha256:
+    description: "SHA-256 digest of cra-manifest.sha256"
+    value: ${{ steps.cra.outputs.manifest_sha256 }}
+  tsa-token-path:
+    description: "Path to RFC 3161 TSA token (.tsr), if generated"
+    value: ${{ steps.cra.outputs.tsa_token_path }}
+  kev-hits:
+    description: "Count of actively exploited CISA KEV vulnerabilities detected (CRA Art. 14 24h trigger)"
+    value: ${{ steps.cra.outputs.kev_hits }}
+  osv-hits:
+    description: "Count of OSV.dev vulnerabilities matched"
+    value: ${{ steps.cra.outputs.osv_hits }}
+  expiry-gap-days:
+    description: "Days between GitHub artifact expiry and EU CRA Art. 13(10) 10-year retention requirement"
+    value: ${{ steps.cra.outputs.expiry_gap_days }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Run deterministic CRA evidence generator
+      id: cra
+      shell: bash
+      env:
+        INPUT_PROJECT_DIR: ${{ inputs.project-dir }}
+        INPUT_OUTPUT_DIR: ${{ inputs.output-dir }}
+        INPUT_PRODUCT_NAME: ${{ inputs.product-name }}
+        INPUT_PRODUCT_VERSION: ${{ inputs.product-version }}
+        INPUT_MANUFACTURER_NAME: ${{ inputs.manufacturer-name }}
+        INPUT_SBOM_INPUT: ${{ inputs.sbom-input }}
+        INPUT_QUERY_OSV: ${{ inputs.query-osv }}
+        INPUT_CHECK_KEV: ${{ inputs.check-kev }}
+        INPUT_RFC3161_TSA_URL: ${{ inputs.rfc3161-tsa-url }}
+        INPUT_GITHUB_RETENTION_DAYS: ${{ inputs.github-retention-days }}
+        INPUT_FAIL_ON_KEV: ${{ inputs.fail-on-kev }}
+      run: |
+        set -euo pipefail
+        ARGS=(
+          generate
+          --project-dir "$INPUT_PROJECT_DIR"
+          --output-dir "$INPUT_OUTPUT_DIR"
+          --github-retention-days "$INPUT_GITHUB_RETENTION_DAYS"
+        )
+        if [ -n "$INPUT_PRODUCT_NAME" ]; then
+          ARGS+=(--product-name "$INPUT_PRODUCT_NAME")
+        elif [ -n "${GITHUB_REPOSITORY:-}" ]; then
+          ARGS+=(--product-name "${GITHUB_REPOSITORY##*/}")
+        fi
+        if [ -n "$INPUT_PRODUCT_VERSION" ]; then
+          ARGS+=(--product-version "$INPUT_PRODUCT_VERSION")
+        elif [ -n "${GITHUB_REF_NAME:-}" ]; then
+          ARGS+=(--product-version "$GITHUB_REF_NAME")
+        fi
+        if [ -n "$INPUT_MANUFACTURER_NAME" ]; then
+          ARGS+=(--manufacturer-name "$INPUT_MANUFACTURER_NAME")
+        elif [ -n "${GITHUB_REPOSITORY_OWNER:-}" ]; then
+          ARGS+=(--manufacturer-name "$GITHUB_REPOSITORY_OWNER")
+        fi
+        if [ -n "$INPUT_SBOM_INPUT" ]; then
+          ARGS+=(--sbom-input "$INPUT_SBOM_INPUT")
+        fi
+        if [ "$INPUT_QUERY_OSV" != "true" ]; then
+          ARGS+=(--no-osv)
+        fi
+        if [ "$INPUT_CHECK_KEV" != "true" ]; then
+          ARGS+=(--no-kev)
+        fi
+        if [ -n "$INPUT_RFC3161_TSA_URL" ]; then
+          ARGS+=(--tsa-url "$INPUT_RFC3161_TSA_URL")
+        fi
+        if [ "$INPUT_FAIL_ON_KEV" = "true" ]; then
+          ARGS+=(--fail-on-kev)
+        fi
+        if [ -n "${GITHUB_OUTPUT:-}" ]; then
+          ARGS+=(--github-output "$GITHUB_OUTPUT")
+        fi
+        if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
+          ARGS+=(--step-summary "$GITHUB_STEP_SUMMARY")
+        fi
+        python3 "${{ github.action_path }}/src/cra_evidence.py" "${ARGS[@]}"

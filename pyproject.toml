@@ -1,0 +1,17 @@
+[project]
+name = "cra-ce-evidence-action"
+version = "1.0.0"
+description = "Deterministic EU CRA Technical File (CycloneDX 1.6 SBOM, CSAF 2.0 VEX, CISA KEV/OSV.dev Art. 14 check) and RFC 3161 TSA cryptographic evidence generator."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+authors = [
+  { name = "Liebreich Software (Seyithan Akay)", email = "support@liebreichsoftware.com" }
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://liebreichsoftware.com/cra-vault/"
+Repository = "https://github.com/Liebreich-dev/cra-ce-evidence-action"
+"Live Repo Grader" = "https://liebreich-dev.github.io/cra-ce-evidence-action/"
+"Offline SBOM Grader" = "https://liebreichsoftware.com/tools/cra-vault/"

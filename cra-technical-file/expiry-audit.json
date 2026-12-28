@@ -1,0 +1,10 @@
+{
+  "snapshot_utc": "2026-12-28T04:34:08Z",
+  "github_actions_retention_days": 90,
+  "github_artifact_deletion_utc": "2027-03-28T04:34:08Z",
+  "eu_cra_art_13_10_retention_years": 10,
+  "eu_cra_retention_floor_utc": "2036-12-27T04:34:08Z",
+  "unprotected_compliance_gap_days": 3562,
+  "status": "RETENTION_GAP_DETECTED",
+  "remediation": "GitHub Actions purges build artifacts after 90 days (2027-03-28), leaving 3562 days uncovered under Regulation (EU) 2024/2847 Art. 13(10) (10-year technical documentation availability). Archive cra-manifest.sha256 + RFC 3161 .tsr + CycloneDX SBOM in immutable WORM storage."
+}

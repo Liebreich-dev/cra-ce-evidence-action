@@ -1,0 +1,43 @@
+name: CI & Module-A Dogfood Verification
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test-and-dogfood:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run unit & tamper-detection tests
+        run: python3 -m unittest discover -s tests -v
+
+      - name: Verify committed Module-A dogfood bundle integrity
+        run: |
+          python3 src/cra_evidence.py verify \
+            --bundle-dir cra-technical-file \
+            --tsa-ca-file cra-technical-file/freetsa-cacert.pem \
+            --tsa-cert-file cra-technical-file/freetsa-tsa.crt
+
+      - name: Run composite action self-check
+        uses: ./
+        with:
+          project-dir: "."
+          output-dir: "/tmp/cra-ci-check"
+          product-name: "cra-ce-evidence-action"
+          product-version: "1.0.0"
+          manufacturer-name: "Liebreich Software"
+          query-osv: "false"
+          check-kev: "false"
+          rfc3161-tsa-url: ""

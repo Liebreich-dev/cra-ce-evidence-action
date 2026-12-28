@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CRA-Vault Live Repo Grader — GitHub 90-Day Expiry &amp; EU CRA Art. 14 Check</title>
+  <meta name="description" content="Live client-side GitHub repository grader for EU Cyber Resilience Act (Regulation (EU) 2024/2847): checks 90-day GitHub artifact expiry gaps against Art. 13(10) 10-year retention and cross-matches dependencies via live OSV.dev &amp; CISA KEV feeds.">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="https://liebreichsoftware.com/cra-vault/">
+        <span class="brand-glyph" aria-hidden="true">CV</span>
+        <span class="brand-text">CRA-Vault <span class="brand-sub">by Liebreich Software</span></span>
+      </a>
+      <nav class="nav" aria-label="Primary Navigation">
+        <a href="https://liebreichsoftware.com/cra-vault/">Overview &amp; Pricing</a>
+        <a href="https://liebreichsoftware.com/tools/cra-vault/">Offline SBOM Grader</a>
+        <a href="https://liebreichsoftware.com/cra-vault/cve/">550 CVE Checklists</a>
+        <a href="https://liebreichsoftware.com/cra-vault/dogfood-module-a/">Module-A Proof #1</a>
+        <a href="https://github.com/Liebreich-dev/cra-ce-evidence-action">GitHub Action</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" class="wrap">
+    <section class="hero">
+      <p class="kicker">LIVE PUBLIC GITHUB API + OSV.DEV + CISA KEV &middot; 100% CLIENT-SIDE BROWSER EXECUTION</p>
+      <h1>EU CRA 90-Day Artifact Expiry &amp; Art. 14 Repo Grader</h1>
+      <p class="lead">
+        Enter any public GitHub repository (<code>owner/repo</code>). Your browser queries the public GitHub API for releases, workflows, <code>SECURITY.md</code>, and package manifests, matches dependencies live against <strong>OSV.dev</strong> and the official <strong>CISA KEV</strong> + <strong>ENISA EUVD</strong> catalog, and computes your exact <strong>90-day GitHub artifact deletion gap vs. EU CRA Art. 13(10) 10-year retention</strong>.
+      </p>
+
+      <search class="grader-box">
+        <form id="repo-grader-form" novalidate>
+          <div class="field-row">
+            <div class="field-grow">
+              <label for="repo-input">Public GitHub Repository (<code>owner/repo</code> or URL)</label>
+              <span id="repo-hint" class="hint">Example: <code>Liebreich-dev/cra-ce-evidence-action</code> or <code>axios/axios</code></span>
+              <input
+                id="repo-input"
+                name="repo"
+                type="text"
+                required
+                pattern="^(https?://github\.com/)?[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/?$"
+                placeholder="owner/repo"
+                autocomplete="off"
+                aria-describedby="repo-hint"
+                data-error="repo-error"
+              >
+              <div id="repo-error" class="error-msg">
+                <span role="img" aria-label="Error">!</span> Enter a valid public GitHub repository in the form <code>owner/repo</code>.
+              </div>
+            </div>
+            <button id="grade-btn" class="btn btn-primary" type="submit">Run Live CRA Audit</button>
+          </div>
+          <div class="preset-row" aria-label="Example repositories">
+            <span class="preset-label">Quick test:</span>
+            <button type="button" class="chip" data-preset="Liebreich-dev/cra-ce-evidence-action">Liebreich-dev/cra-ce-evidence-action (Dogfood Proof)</button>
+            <button type="button" class="chip" data-preset="axios/axios">axios/axios</button>
+            <button type="button" class="chip" data-preset="pallets/flask">pallets/flask</button>
+          </div>
+        </form>
+        <p id="feed-meta" class="meta-bar" aria-live="polite">Loading bundled CISA KEV + ENISA EUVD index…</p>
+      </search>
+    </section>
+
+    <section id="status-region" class="status-banner" hidden aria-live="polite"></section>
+
+    <section id="results-section" class="results" hidden aria-labelledby="results-heading">
+      <div class="results-head">
+        <div>
+          <p class="kicker" id="res-repo-kicker"></p>
+          <h2 id="results-heading">Deterministic CRA Readiness Breakdown</h2>
+        </div>
+        <div class="results-actions">
+          <button id="download-json-btn" type="button" class="btn btn-secondary">Download SHA-256 JSON Report</button>
+          <a class="btn btn-primary" href="https://liebreichsoftware.com/cra-vault/#reserve">Reserve 10-Year WORM Vault (&euro;149/mo)</a>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <article class="kpi-card">
+          <span class="kpi-label">Readiness Score</span>
+          <strong class="kpi-val" id="kpi-score">--</strong>
+          <span class="kpi-sub" id="kpi-grade-label">Deterministic 100-pt rubric</span>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-label">90-Day vs. 10-Year Gap</span>
+          <strong class="kpi-val" id="kpi-gap">3,562 d</strong>
+          <span class="kpi-sub" id="kpi-expired-releases">-- releases &gt; 90d old</span>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-label">OSV.dev / CISA KEV Hits</span>
+          <strong class="kpi-val" id="kpi-vulns">0 / 0</strong>
+          <span class="kpi-sub" id="kpi-deps-parsed">-- dependencies scanned</span>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-label">Annex VII Evidence</span>
+          <strong class="kpi-val" id="kpi-evidence">--</strong>
+          <span class="kpi-sub" id="kpi-evidence-sub">SBOM · SECURITY.md · TSA</span>
+        </article>
+      </div>
+
+      <div class="panel-grid">
+        <article class="panel">
+          <h3>1. EU CRA Art. 13(10) &amp; Annex VII Control Checks</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Control</th>
+                  <th scope="col">Status</th>
+                  <th scope="col">Measured Evidence</th>
+                </tr>
+              </thead>
+              <tbody id="controls-tbody"></tbody>
+            </table>
+          </div>
+        </article>
+
+        <article class="panel">
+          <h3>2. Release History &amp; GitHub 90-Day Artifact Decay</h3>
+          <p class="panel-note">GitHub Actions deletes uploaded build artifacts after 90 days by default. EU CRA Art. 13(10) mandates 10-year technical file retention.</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Release Tag</th>
+                  <th scope="col">Published</th>
+                  <th scope="col">GitHub 90d Purge</th>
+                  <th scope="col">CRA 10y Floor</th>
+                </tr>
+              </thead>
+              <tbody id="releases-tbody"></tbody>
+            </table>
+          </div>
+        </article>
+      </div>
+
+      <article class="panel spacer">
+        <h3>3. Live OSV.dev &amp; CISA KEV Findings (Art. 14 24h Early-Warning Triage)</h3>
+        <p class="panel-note" id="vulns-note"></p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Package (purl)</th>
+                <th scope="col">Vulnerability ID</th>
+                <th scope="col">CVE / ENISA EUVD</th>
+                <th scope="col">CISA KEV (24h Trigger)</th>
+              </tr>
+            </thead>
+            <tbody id="vulns-tbody"></tbody>
+          </table>
+        </div>
+      </article>
+
+      <article class="panel spacer">
+        <h3>4. Drop-In Remediation Workflow (MIT GitHub Action)</h3>
+        <p class="panel-note">Add this workflow to seal every tag with a CycloneDX 1.6 SBOM, CSAF 2.0 VEX, and RFC 3161 TSA timestamp, then archive to 10-year WORM storage.</p>
+        <pre role="region" aria-label="GitHub Actions workflow snippet" tabindex="0"><code id="yaml-snippet"></code></pre>
+      </article>
+    </section>
+
+    <section class="panel spacer">
+      <h2>Need Private Repo or Air-Gapped SBOM Grading?</h2>
+      <p class="panel-note">
+        Never paste proprietary manifests into a third-party cloud tool. Use our <strong>100% same-origin zero-egress offline SBOM grader</strong> at
+        <a href="https://liebreichsoftware.com/tools/cra-vault/">liebreichsoftware.com/tools/cra-vault/</a> (all parsing runs locally in browser RAM with zero external network calls),
+        or run <a href="https://github.com/Liebreich-dev/cra-ce-evidence-action"><code>Liebreich-dev/cra-ce-evidence-action</code></a> inside your own CI runner.
+        Using Jira Cloud for PSIRT 24h/72h/14d countdowns? See our separate zero-egress Jira Forge app
+        <a href="https://liebreichsoftware.com/apps/cra-shield.html">CRA Shield for Jira</a>.
+      </p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <p class="legal-disclaimer">
+        <strong>Technical Scope Notice:</strong> CRA-Vault and <code>cra-ce-evidence-action</code> are strictly deterministic technical software tools for SBOM/VEX extraction, cryptographic RFC 3161 10-year WORM archiving, and technical pre-structuring according to EU CRA schemas. No legal advice (&sect; 2 RDG), not a Conformity Assessment / Notified Body, and independent of ENISA. Legal evaluation, filing in the ENISA SRP portal, and signing the EU Declaration of Conformity (Annex V) remain solely the responsibility of the manufacturer.
+      </p>
+      <div class="footer-links">
+        <span>&copy; 2026 Liebreich Software (Inhaber: Seyithan Akay, 48607 Ochtrup, Germany)</span>
+        <nav aria-label="Legal Navigation">
+          <a href="https://liebreichsoftware.com/impressum.html">Impressum (&sect; 5 DDG)</a>
+          <a href="https://liebreichsoftware.com/cra-vault/terms/">Terms &amp; AGB (&sect; 309 Nr. 7 BGB)</a>
+          <a href="https://liebreichsoftware.com/cra-vault/privacy/">Privacy Policy</a>
+          <a href="https://liebreichsoftware.com/cra-vault/refund/">Refund Policy</a>
+        </nav>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./grader.js" defer></script>
+</body>
+</html>
