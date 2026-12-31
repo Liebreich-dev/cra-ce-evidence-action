@@ -1,5 +1,7 @@
 # `cra-ce-evidence-action` — Deterministic EU CRA Technical File & RFC 3161 Evidence Action
 
+> **Canonical EU CRA Action Notice:** For zero-egress EU CRA SBOM (`CycloneDX 1.6` + `SPDX 2.3`), offline CISA KEV / ENISA EUVD matching, Annex VII `90d vs 3,652d` retention-gap checks, and redacted secret scanning, use **[`Liebreich-Software/cra-sbom-guard-action@v1`](https://github.com/Liebreich-Software/cra-sbom-guard-action)** (canonical #1). This repository remains active as the optional Python stdlib companion for **RFC 3161 TSA timestamping** (FreeTSA), live **`OSV.dev`** lookups, and the GitHub Pages repo grader. For Art. 14 clocks & CSAF 2.0 VEX, see [`Liebreich-Software/eu-cra-art14-csaf-action@v1`](https://github.com/Liebreich-Software/eu-cra-art14-csaf-action).
+
 [![License: MIT](https://img.shields.io/badge/License-MIT-0f172a.svg)](LICENSE)
 
 Zero-dependency GitHub Action & Python 3 CLI that extracts a **CycloneDX 1.6 SBOM**, cross-checks dependencies deterministically against official **OSV.dev** and **CISA KEV** feeds (for EU Cyber Resilience Act **Article 14 24h Early Warning** triage), generates an **OASIS CSAF 2.0 VEX** snapshot plus an **Annex V / Annex VII technical file draft**, measures the **90-day GitHub Actions artifact deletion gap vs. EU CRA Art. 13(10) 10-year retention**, and seals every release with an independently verifiable **RFC 3161 TSA cryptographic timestamp**.
